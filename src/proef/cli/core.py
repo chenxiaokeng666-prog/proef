@@ -279,7 +279,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         protocol = ProtocolSubmission(
             envelope=envelope,
             title=f"assay {top}",
-            assay_type=cfg["assay"].get("type", "binding"),
+            assay_type=cfg.get("assay", {}).get("type", "binding"),
             steps=[ProtocolStep(seq=1, op=ProtocolOp.dispense, params={"volume_ul": 50})],
             samples=[SampleSpec(sample_id=top, kind=SampleKind.compound)],
             reagents=[ReagentSpec(name="buffer-A", amount="10 mL", bsl_level=1)],
@@ -373,7 +373,10 @@ def cmd_why(args: argparse.Namespace) -> int:
 
 
 def _load_workflow(path: str) -> dict:
-    import yaml  # optional extra; kept out of core deps
+    try:
+        import yaml  # optional extra; kept out of core deps
+    except ImportError:
+        raise RuntimeError("workflow files are YAML: install the extra with  pip install 'proef[yaml]'") from None
 
     with open(path) as f:
         return yaml.safe_load(f)

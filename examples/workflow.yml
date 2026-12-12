@@ -1,4 +1,4 @@
-# Proef workflow — run with: proef campaign auto examples/workflow.yml
+# Proef workflow — run with: proef campaign run examples/workflow.yml  (offline, no model needed)
 problem:
   objective: "Identify active HPK1 inhibitors from the compound series"
   constraints:

@@ -97,10 +97,42 @@ pip install "proef[api]"          # + the REST API (FastAPI). The web workbench 
 pip install "proef[dev]"          # + test dependencies
 ```
 
-Optional extras: `[api]` (workbench) · `[bio-rdkit]` · `[lab-xlsx]` (read
+Optional extras: `[api]` (workbench) · `[yaml]` (workflow files) · `[bio-rdkit]` · `[lab-xlsx]` (read
 `.xlsx` exports) · `[lab-imaging]` · `[models-openai]` · `[models-botorch]`
 (GP posterior for acquisition) · `[mcp-instruments]` · `[sandbox-agentenv]` ·
 `[sandbox-opensandbox]`.
+
+### Set up a model (required for real use)
+
+Proef is built around a model that proposes the hypotheses, so set one up first. It is configured with environment
+variables, never a flag or a file. Three provider styles are supported, chosen by `PROEF_LLM_API`:
+
+| `PROEF_LLM_API` | Endpoint | Typical use |
+|---|---|---|
+| `anthropic` (default) | Messages API | Anthropic |
+| `openai` | `/chat/completions` | OpenRouter, vLLM, Ollama (no key needed locally), most gateways |
+| `openai-responses` | `/responses` | GPT-family models on gateways that serve them this way |
+
+```sh
+# Anthropic
+export PROEF_LLM_MODEL=<model> PROEF_LLM_TOKEN=<key>
+
+# Any OpenAI-compatible endpoint (OpenRouter, vLLM, a hosted gateway)
+export PROEF_LLM_API=openai PROEF_LLM_BASE_URL=https://host/v1 PROEF_LLM_MODEL=<model> PROEF_LLM_TOKEN=<key>
+
+# A local server (Ollama, llama.cpp): no key
+export PROEF_LLM_API=openai PROEF_LLM_BASE_URL=http://localhost:11434/v1 PROEF_LLM_MODEL=llama3
+
+proef campaign auto examples/campaign_llm.json --yes     # the model proposes; the lab runs; code judges
+```
+
+The model proposes, critiques and reviews. It never decides a verdict: that is computed from the data against criteria
+registered before the run. With no model configured, a launch that needs one is refused with a message naming these
+variables. Presets, the second "critic" model and the full reference: [`docs/MODELS.md`](docs/MODELS.md).
+
+**Without a model** you still get a scripted, offline tour (`proef demo`), the eval suite, and campaigns from a candidate
+list you type yourself. Those exercise the verdict, safety and provenance machinery on a **simulated** lab. They are a demo
+and a test bed, not the agentic workflow.
 
 From a checkout (this README tracks `main`; the published package may lag it):
 
@@ -145,7 +177,7 @@ proef campaign select campaign.json       # the same what-would-run preview from
                                        # config; no state written
 proef campaign plan --objective "potent AND selective AND soluble" \
         --model anthropic --run-budget 20   # decompose into a guarded problem tree
-proef campaign run examples/workflow.yml  # tournament + assay on the configured lab
+proef campaign run examples/workflow.yml  # offline: tournament + one assay (needs: pip install 'proef[yaml]')
 proef campaign reproduce <branch>         # replay a recorded experiment, diff verdicts
 make run                               # the web workbench on :8000 (API + SPA)
 
@@ -410,22 +442,7 @@ A campaign runs one of three ways, chosen in the **New campaign** dialog. The lo
 **The model never decides a verdict**: its hypotheses are judged by the same fixed rule, against criteria registered before
 any data. What the model designs is the hypotheses and the assay type; the protocol (doses, replicates, controls) is code.
 "Approvals" is a separate setting: *Ask me first*, *Preview only*, or *Run on its own within the safety gate*.
-Start research works with any of three provider styles, selected from the environment:
-
-| `PROEF_LLM_API` | Endpoint | Typical use |
-|---|---|---|
-| `anthropic` (default) | Messages API | Anthropic |
-| `openai` | `/chat/completions` | OpenRouter, vLLM, Ollama (no key needed locally), most gateways |
-| `openai-responses` | `/responses` | GPT-family models on gateways that serve them this way |
-
-```sh
-export PROEF_LLM_MODEL=<model> PROEF_LLM_TOKEN=<key>                      # Anthropic
-export PROEF_LLM_PRESET=opencode-go PROEF_LLM_MODEL=gpt-6-luna             # OpenCode Go: key read from OPENCODE_API_KEY
-proef campaign auto examples/campaign_llm.json --yes                      # no candidates: the model proposes them
-```
-
-There is no offline stub: with no model configured, a candidate-less launch is refused with a clear message.
-Full configuration, presets, what is recorded, and troubleshooting: [`docs/MODELS.md`](docs/MODELS.md).
+Model setup: [Installation](#set-up-a-model-required-for-real-use) · full reference [`docs/MODELS.md`](docs/MODELS.md).
 
 Also: `proef diary <branch>` writes the record as a static lab-notebook HTML file, and `proef read --csv out.csv` writes standardized results for Excel/GraphPad.
 

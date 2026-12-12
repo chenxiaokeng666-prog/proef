@@ -1,11 +1,35 @@
 # Quickstart
 
-## Install
+## Install and set up a model
 
 ```sh
 python -m venv .venv && source .venv/bin/activate
+pip install proef
+```
+
+Proef is built around a model that proposes the hypotheses, so configure one (details under
+[Use a real model](#use-a-real-model)):
+
+```sh
+export PROEF_LLM_API=openai PROEF_LLM_BASE_URL=http://localhost:11434/v1 PROEF_LLM_MODEL=llama3   # example: local, no key
+proef campaign auto examples/campaign_llm.json --yes    # the model proposes; the simulated lab runs; code judges
+```
+
+The lab here is a **simulator** that ships with Proef. The model, the plan review, the verdict rules and the provenance
+chain are real; the assay numbers are not. Connect a real instrument through a lab adapter to change that.
+
+**Without a model** you get a scripted tour and the test bed: `proef demo` (one confirmed, one refuted, one abstained),
+`proef eval`, and campaigns from a candidate list you type yourself. Use them to see the machinery without a key; they
+are not the agentic workflow.
+
+To work on Proef itself, install from a clone instead:
+
+```sh
 pip install -e ".[dev]"          # core (pydantic, pydantic-settings, SQLAlchemy) + test deps
 ```
+
+The model proposes, critiques and reviews, and never decides a verdict: that is computed from the data against criteria
+registered before the run.
 
 Optional extras (all off by default — P1):
 
@@ -63,30 +87,56 @@ proef anchor && proef anchor --verify       # Merkle root: externally checkable
 ## Run the reference round (no network, no model server)
 
 ```sh
-python examples/demo_full_flow.py     # one file exercising every layer
+python examples/demo_full_flow.py     # one file exercising every layer (from a clone of the repo)
 proef demo                               # the guided first run
 ```
 
-This runs one full design round: candidate generation (offline stub) →
-hypothesis tournament → safety-checked protocol → virtual wet lab → fork +
-safety rejection demo → provenance chain.
+This runs a full design round on the simulated lab with a fixed candidate list: hypothesis tournament, safety-checked
+protocol, virtual wet lab, a fork and a safety rejection, then the provenance chain. No model is called.
 
-## Use a real model (P3: any OpenAI-compatible endpoint)
+## Use a real model
+
+Pick the protocol your provider speaks and set environment variables. The key is read from the environment only, never
+from a flag or a file in the repo.
+
+| Provider | Variables |
+|---|---|
+| Anthropic | `PROEF_LLM_MODEL=<model> PROEF_LLM_TOKEN=<key>` |
+| OpenAI-compatible (OpenRouter, vLLM, hosted gateways) | `PROEF_LLM_API=openai PROEF_LLM_BASE_URL=https://host/v1 PROEF_LLM_MODEL=<model> PROEF_LLM_TOKEN=<key>` |
+| Local server (Ollama, llama.cpp), no key | `PROEF_LLM_API=openai PROEF_LLM_BASE_URL=http://localhost:11434/v1 PROEF_LLM_MODEL=<model>` |
+| GPT-family models on gateways that use `/responses` | as above with `PROEF_LLM_API=openai-responses` |
+
+Then let the model propose the hypotheses:
 
 ```sh
-export OPENAI_BASE_URL=http://localhost:11434/v1   # ollama, vLLM, llama.cpp, OpenAI…
-proef campaign run examples/workflow.yml
+export PROEF_LLM_API=openai PROEF_LLM_BASE_URL=http://localhost:11434/v1 PROEF_LLM_MODEL=llama3   # example: local
+proef campaign auto examples/campaign_llm.json --yes
 ```
 
-Set `model.base_url` in the workflow YAML instead of an env var if you prefer.
-With no `base_url`, the provider runs in deterministic stub mode — CI never
-needs a model server (P8).
+`examples/campaign_llm.json` has no candidate list. The model writes mechanistic hypotheses from the objective, you
+approve the plan (unless you set autonomy to `act`, as that example does), and the lab runs them. The header of the
+result says which model wrote them.
+
+Things to know:
+
+- With no model configured, a candidate-less launch (`campaign auto`, "Start research") is refused with a message naming
+  the variables to set. There is no offline stub there: a result that says "the model wrote this" must be able to say
+  which model.
+- What is tested: the provider selection from these variables (Anthropic, OpenAI-compatible, `/responses`, presets, local
+  server without a key), and the refusal when nothing is configured. The suite does not make real requests to a model,
+  and I have not measured how well any particular model writes hypotheses. The plan-review step exists so you see its
+  proposals before anything is run.
+- `OPENAI_BASE_URL` is not read. Use the `PROEF_LLM_*` names above.
+- The hand-written workflow file (`proef campaign run`, below) is separate: it has its own `model:` block. Without
+  `model.base_url` it uses a deterministic stand-in so the example runs offline; with `base_url` set it calls that
+  chat-completions endpoint (no key option there, so it suits a local server). For hosted models use `campaign auto`.
+- Full reference (presets, the second "critic" model, replay, what is recorded): [`MODELS.md`](MODELS.md).
 
 ## Run a workflow
 
 ```sh
-proef campaign run examples/workflow.yml   # tournament + assay on the configured lab
-proef prove demo-run              # inspect the hash-chained provenance
+proef campaign run examples/workflow.yml   # offline: tournament + one assay (needs: pip install 'proef[yaml]')
+proef prove run-1                          # inspect the hash-chained provenance (the branch name in the file)
 ```
 
 ## Write a workflow (boring YAML, no DSL)

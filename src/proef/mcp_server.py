@@ -15,7 +15,7 @@ PROTOCOL_VERSION = "2025-06-18"
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "generate_candidates",
-        "description": "Generate candidate molecules for a target using the configured model (offline stub unless OPENAI_BASE_URL is set).",
+        "description": "Generate candidate molecules for a target using the registry's model (a deterministic stand-in unless a model endpoint is configured).",
         "inputSchema": {
             "type": "object",
             "properties": {
