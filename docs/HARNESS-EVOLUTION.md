@@ -1,6 +1,6 @@
 # Harness evolution for Proef: a reduced plan
 
-Dec 12, 2026. Status: **proposal, nothing built**. Adapted from an external plan modelled on SearchEvo (arXiv 2612.15230, not
+Dec 12, 2026. Status: **shelved (Dec 12, 2026), nothing built.** The expected gain is small and may not transfer from the simulator, so the cost of a real-model loop is not justified now. Reopen if a model change, a real (non-simulated) lab or a measured weakness in proposal or follow-up quality makes a prompt-level gain plausible; Step 1.5 (calibration) is the cheap first test. Adapted from an external plan modelled on SearchEvo (arXiv 2612.15230, not
 verified by us; its code is not public). That plan assumed Proef is a web/DB research agent that writes cited reports. Proef is a
 campaign framework with computed verdicts, so this document keeps the part that carries over and drops the rest.
 
