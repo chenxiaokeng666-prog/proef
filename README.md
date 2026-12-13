@@ -10,11 +10,13 @@
 [![Python](https://img.shields.io/pypi/pyversions/proef)](https://pypi.org/project/proef/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Proef is an open-source framework for working a research problem end to end with AI agents. You state the problem and the
-goal, for example "find a confirmed sub-20 µM binder". Agents propose hypotheses and run the experiments, safety gates check
-every submission, and the verdicts are computed from the data against criteria fixed before the experiment ran. Every claim
-carries its uncertainty, every decision is on a tamper-evident record, and a scientist stays in control of what reaches the
-lab. The worked examples are drug-discovery assays on a simulated lab; the core is domain-agnostic.
+Proef is an open-source framework for working a research problem end to end with AI agents. 
+State the problem and the goal, for example "find a confirmed sub-20 µM binder", Agents propose hypotheses 
+and run the experiments, safety gates check every submission, and the verdicts are computed from the 
+data against criteria fixed before the experiment ran. 
+Every claim carries its uncertainty, every decision is on a tamper-evident record, and 
+a scientist stays in control of what reaches the lab. 
+The worked examples are drug-discovery assays on a simulated lab; the core is domain-agnostic.
 
 ![Proef workbench demo](assets/demo/proef-ui-demo.gif)
 
