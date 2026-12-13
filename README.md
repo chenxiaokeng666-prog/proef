@@ -10,10 +10,10 @@
 [![Python](https://img.shields.io/pypi/pyversions/proef)](https://pypi.org/project/proef/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-Proef is an open-source framework for working a research problem end to end with AI agents. Given a goal, agents
-propose hypotheses and run the experiments, and fixed rules, not the model, judge the results. A scientist approves what
-reaches the lab, and every step is on a tamper-evident record. The examples are simulated drug-discovery assays; the core
-is domain-agnostic.
+Proef is an open-source framework for scientists who want AI agents to work a research problem without giving up control.
+Given a goal, agents propose hypotheses and run the experiments, and fixed rules, not the model, judge the results. The
+scientist approves what reaches the lab, and every step is on a tamper-evident record. The examples are simulated
+drug-discovery assays; the core is domain-agnostic.
 
 ![Proef workbench demo](assets/demo/proef-ui-demo.gif)
 
