@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "proef"
 version = "0.2.0"
-description = "Framework for agentic drug discovery — pluggable models, bio tools, labs, and sandboxes behind five core interfaces."
+description = "Framework for scientists who want AI agents to work a research problem without giving up control: safety-gated labs, uncertainty-aware verdicts, hash-chained provenance."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
