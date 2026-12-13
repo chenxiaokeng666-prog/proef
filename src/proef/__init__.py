@@ -2,7 +2,7 @@
 
 The contracts in `proef.core` need only pydantic; the application-state stores add SQLAlchemy. All integrations are adapters.
 """
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 # Legacy names: this project was called BioNexus. Environment variables set under the old
 # prefixes (BIONEXUS_*, BN_*) keep working; the new name wins when both are set.
